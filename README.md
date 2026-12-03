@@ -47,6 +47,23 @@ Notes pinned for reproducibility:
 - Ouro runs every token through `total_ut_steps = 4` recurrent passes, so tok/s is
   **not** directly comparable to a non-looped model with equal parameter count.
 
+## Cross-model comparison (same prompt, 64 greedy tokens, fp16, 1x T4)
+
+| model | tok/s | TTFT proxy (s) | peak VRAM (MiB) | wall (s) | run |
+|---|---|---|---|---|---|
+| Ouro-1.4B-Thinking | 7.266 | 0.181 | 3,133 | 8.808 | `results/fp16-ouro-1.4b.json` |
+| Qwen3-1.7B | 14.322 | 0.056 | 4,641 | 4.469 | `results/fp16-qwen3-1.7b.json` |
+| SmolLM2-1.7B-Instruct | 15.820 | 0.033 | 3,437 | 1.454 | `results/fp16-smollm2-1.7b.json` |
+
+Reading the table honestly:
+- Ouro is **~2.0-2.2x slower per stream** than a comparable 1.7B dense model. That is the
+  expected cost of `total_ut_steps = 4` recurrent passes per token, not a defect.
+- Ouro recovers the gap under batching: **4-way batched Ouro reaches 28.9 tok/s vs 7.8 tok/s
+  sequential (3.71x)**, which is above the single-stream throughput of both dense models.
+- TTFT is where the looped architecture costs most (0.18 s vs 0.03-0.06 s), because prefill also
+  runs 4 passes.
+- This bench does **not** compare capability/quality of any kind: only decode latency and VRAM.
+
 ## Results
 
 Measured on **1x Tesla T4 (Colab, torch 2.6.0+cu124, transformers 4.54.1,

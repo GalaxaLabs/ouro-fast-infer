@@ -1,0 +1,37 @@
+{
+  "bench": "ouro-fast-infer/parallel-branches",
+  "branches": 4,
+  "label": "[R&D-PROTOTYPE] canonical=false",
+  "max_new_tokens": 64,
+  "model_revision": "3aaa2224253a92ca45cf2e3d427c360e1ef9c93d",
+  "non_claims": [
+    "batching N identical prompts only; not a served/system throughput claim",
+    "no application logic, dataset or adapter is used",
+    "Ouro runs each token through R=4 recurrent passes; throughput is not directly comparable to a non-looped model of equal parameter count"
+  ],
+  "quant": "fp16",
+  "rows": [
+    {
+      "mode": "sequential",
+      "nvidia_smi_max_used_mib": 3405,
+      "nvidia_smi_peak_line": "3405, Tesla T4",
+      "per_stream_wall_s": 32.8738,
+      "tok_per_s": 7.787,
+      "tokens": 256,
+      "torch_max_allocated_mib": 2804.6,
+      "total_s": 32.8738
+    },
+    {
+      "mode": "batched",
+      "nvidia_smi_max_used_mib": 3405,
+      "nvidia_smi_peak_line": "3405, Tesla T4",
+      "per_stream_wall_s": 8.8591,
+      "tok_per_s": 28.897,
+      "tokens": 256,
+      "torch_max_allocated_mib": 3042.3,
+      "total_s": 8.8591
+    }
+  ],
+  "run_id": "20261203T080618Z",
+  "speedup_wall_time": 3.711
+}

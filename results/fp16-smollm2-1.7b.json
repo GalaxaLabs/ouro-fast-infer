@@ -1,0 +1,43 @@
+{
+  "bench": "ouro-fast-infer/single",
+  "environment": {
+    "bitsandbytes": "0.45.3",
+    "gpu_line": "0, GPU-bf181c69-c66d-2de0-5ac7-c49528738884, Tesla T4, 0, 15360, 580.82.07",
+    "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+    "python": "3.13.16",
+    "torch": "2.6.0",
+    "transformers": "4.54.1",
+    "vllm": null
+  },
+  "label": "[R&D-PROTOTYPE] canonical=false",
+  "model_id": "HuggingFaceTB/SmolLM2-1.7B-Instruct",
+  "model_revision": null,
+  "non_claims": [
+    "decode throughput only; not a served/system throughput claim",
+    "TTFT is a proxy measured from 1 vs 2 generated tokens, not a stream hook",
+    "no application, dataset, adapter or training data is included"
+  ],
+  "prompt_sha256": "3ae3d4c47b7a1354fb5f79205e1152e5ea6679e2d53ac2930949e800c0c19347",
+  "run_id": "20261203T080830Z",
+  "runs": [
+    {
+      "generated_tokens": 23,
+      "gpu_total_mib": 15360,
+      "max_new_tokens": 64,
+      "nvidia_smi_max_used_mib": 3437,
+      "nvidia_smi_peak_line": "0, GPU-bf181c69-c66d-2de0-5ac7-c49528738884, Tesla T4, 3437, 15360, 580.82.07",
+      "quant": "fp16",
+      "repeat": 0,
+      "tok_per_s": 15.82,
+      "torch_max_allocated_mib": 3280.48,
+      "torch_max_reserved_mib": 3306.0,
+      "total_s": 1.4538
+    }
+  ],
+  "ttft_proxy": {
+    "decode_1_s": 0.0329,
+    "decode_2_s": 0.0555,
+    "first_token_proxy_s": 0.0329,
+    "nvidia_smi_max_used_mib": 3439
+  }
+}
