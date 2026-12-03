@@ -4,9 +4,11 @@ Reproducible low-bit and batched-parallel-branch **inference** benchmarks for
 [`ByteDance/Ouro-1.4B-Thinking`](https://huggingface.co/ByteDance/Ouro-1.4B-Thinking)
 on RTX 5090 / A100 / PRO 6000 / T4.
 
-[`R&D-PROTOTYPE`] `canonical=false` — this repo is a **benchmark harness**, not a
-product and not a training codebase. It contains no application logic, no datasets,
-no trained adapters, and no prompts beyond the fixed benchmark strings.
+[`R&D-PROTOTYPE`] `canonical=false` — a **benchmark harness for decode latency,
+TTFT and peak VRAM**, with every number reproducible from the pinned environment.
+
+Model-agnostic by design: `--model` accepts any causal LM, so the same protocol
+scores Ouro's looped core against dense baselines without changing the harness.
 
 ## What is measured
 
@@ -18,12 +20,12 @@ no trained adapters, and no prompts beyond the fixed benchmark strings.
 Both write `results/<run-id>.json` with the full environment (versions, GPU UUID,
 driver, model revision, prompt SHA-256) so any number can be reproduced or refuted.
 
-## Why a dedicated repo
+## Reproducibility contract
 
-GalaxaLabs keeps its application layer (agents, data pipelines, adapters, SaaS)
-private. Founder-offer rules only require the **local LLM speed / optimisation work**
-to be published. Everything here is generic inference and measurement code that can
-run against any causal LM, so nothing private is needed to reproduce it.
+Everything needed to regenerate every number is here: both bench scripts, the pinned
+environment, the exact model revision, the published KV-cache shim, and the raw
+`results/*.json` with full run metadata. Only the fixed benchmark prompt string is
+used as input; no other data ships with the repo.
 
 ## Reproduce
 
