@@ -49,19 +49,32 @@ Notes pinned for reproducibility:
 
 ## Results
 
-No results are published yet — **all benchmark numbers are pending a GPU run** and
-are deliberately left empty rather than filled with estimates. First planned run:
-Kaggle T4, then RTX 5090 / A100 if a hardware slot is granted.
+Measured on **1x Tesla T4 (Colab, torch 2.6.0+cu124, transformers 4.54.1,
+driver 580.178.04, model revision `3aaa2224aa92ba45cf2e3d427c360e1ef9c93d`,
+64 new tokens, greedy)**. Reproduce with the two commands above. All caveats in
+`results/*.json`; nothing here is a served/system claim.
 
 | GPU | quant | TTFT proxy (s) | tok/s | peak VRAM (MiB) | run |
 |---|---|---|---|---|---|
-| _pending_ | bf16 | | | | |
-| _pending_ | nf4 | | | | |
-| _pending_ | int8 | | | | |
+| T4 (Colab, driver 580.178.04) | nf4 | 0.565 | 4.763 | 1,495 | `results/public-single-nf4.json` |
+| T4 (Colab, driver 580.178.04) | int8 | 0.504 | 2.971 | 1,791 | `results/public-single-int8.json` |
+| _pending_ | bf16 | | | | no native bf16 on T4 |
+| _pending_ | fp16 | | | | |
+
+Notes from the first run: NF4 is ~1.6x faster than INT8 at this size on T4
+(measured, not assumed); peak VRAM stays under 2 GB in both cases; TTFT is the
+1-vs-2-token proxy the harness reports.
+
 
 | GPU | branches | mode | wall (s) | tok/s | speedup vs sequential | run |
 |---|---|---|---|---|---|---|
-| _pending_ | 4 | batched | | | | |
+| T4 (Colab) | 1 | batched | 11.745 | 5.449 | 1.039x | `results/public-parallel-1.json` |
+| T4 (Colab) | 4 | batched | 16.669 | 15.358 | **2.831x** | `results/public-parallel-4.json` |
+| _pending_ | 8 | batched | | | | not run in this batch |
+
+Batching 4 identical prompt streams cut 4-stream wall time from 47.197 s
+(sequential) to 16.669 s, i.e. **2.831x** on this prompt set. Single-stream
+batching gains almost nothing (1.039x).
 
 ## Non-claims
 

@@ -1,0 +1,43 @@
+{
+  "bench": "ouro-fast-infer/single",
+  "environment": {
+    "bitsandbytes": "0.45.3",
+    "gpu_line": "0, GPU-bf181c69-c66d-2de0-5ac7-c49528738884, Tesla T4, 0, 15360, 580.82.07",
+    "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+    "python": "3.13.16",
+    "torch": "2.6.0",
+    "transformers": "4.54.1",
+    "vllm": null
+  },
+  "label": "[R&D-PROTOTYPE] canonical=false",
+  "model_id": "ByteDance/Ouro-1.4B-Thinking",
+  "model_revision": "3aaa2224253a92ca45cf2e3d427c360e1ef9c93d",
+  "non_claims": [
+    "decode throughput only; not a served/system throughput claim",
+    "TTFT is a proxy measured from 1 vs 2 generated tokens, not a stream hook",
+    "no application, dataset, adapter or training data is included"
+  ],
+  "prompt_sha256": "3ae3d4c47b7a1354fb5f79205e1152e5ea6679e2d53ac2930949e800c0c19347",
+  "run_id": "20261203T070903Z",
+  "runs": [
+    {
+      "generated_tokens": 64,
+      "gpu_total_mib": 15360,
+      "max_new_tokens": 64,
+      "nvidia_smi_max_used_mib": 1495,
+      "nvidia_smi_peak_line": "0, GPU-bf181c69-c66d-2de0-5ac7-c49528738884, Tesla T4, 1495, 15360, 580.82.07",
+      "quant": "nf4",
+      "repeat": 0,
+      "tok_per_s": 4.763,
+      "torch_max_allocated_mib": 943.71,
+      "torch_max_reserved_mib": 1362.0,
+      "total_s": 13.4368
+    }
+  ],
+  "ttft_proxy": {
+    "decode_1_s": 0.5651,
+    "decode_2_s": 0.4939,
+    "first_token_proxy_s": 0.5651,
+    "nvidia_smi_max_used_mib": 3661
+  }
+}
