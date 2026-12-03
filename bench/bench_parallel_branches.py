@@ -83,12 +83,14 @@ def load(model_id: str, quant: str):
     tok = AutoTokenizer.from_pretrained(model_id, revision=HF_REVISION,
                                         trust_remote_code=True)
     model = AutoModelForCausalLM.from_pretrained(model_id, **kwargs)
-    try:
-        from bench.ouro_cache_shim import patch_ouro_cache
-        if not patch_ouro_cache(verbose=False):
-            raise RuntimeError("shim target module not found after model load")
-    except Exception as exc:
-        raise RuntimeError("ouro_cache_shim failed: %r" % exc)
+    # Load the published shim from THIS file's directory (cwd may be anywhere).
+    import importlib.util as _ilu, os as _os
+    _shim_path = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "ouro_cache_shim.py")
+    _spec = _ilu.spec_from_file_location("ouro_cache_shim", _shim_path)
+    _mod = _ilu.module_from_spec(_spec)
+    _spec.loader.exec_module(_mod)
+    if not _mod.patch_ouro_cache(verbose=False):
+        raise RuntimeError("shim target module not found after model load")
     model.eval()
     return model, tok
 
