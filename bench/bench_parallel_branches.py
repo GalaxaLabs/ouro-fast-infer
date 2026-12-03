@@ -62,8 +62,11 @@ def load(model_id: str, quant: str):
     import torch
     from transformers import AutoModelForCausalLM, AutoTokenizer
 
-    kwargs = {"revision": HF_REVISION, "trust_remote_code": True,
+    kwargs = {"revision": HF_REVISION if model_id == MODEL_ID else None,
+              "trust_remote_code": True,
               "low_cpu_mem_usage": True, "device_map": "auto"}
+    if kwargs["revision"] is None:
+        kwargs.pop("revision")
     if quant == "bf16":
         kwargs["torch_dtype"] = "bfloat16"
     elif quant == "fp16":
@@ -75,12 +78,12 @@ def load(model_id: str, quant: str):
                 load_in_4bit=True, bnb_4bit_quant_type="nf4",
                 bnb_4bit_use_double_quant=True,
                 bnb_4bit_compute_dtype=torch.float16,
-                llm_int8_skip_modules=["early_exit_gate"])
+                llm_int8_skip_modules=(["early_exit_gate"] if model_id == MODEL_ID else []))
         elif quant == "int8":
             kwargs["quantization_config"] = BitsAndBytesConfig(
                 load_in_8bit=True,
-                llm_int8_skip_modules=["early_exit_gate"])
-    tok = AutoTokenizer.from_pretrained(model_id, revision=HF_REVISION,
+                llm_int8_skip_modules=(["early_exit_gate"] if model_id == MODEL_ID else []))
+    tok = AutoTokenizer.from_pretrained(model_id, revision=kwargs["revision"],
                                         trust_remote_code=True)
     model = AutoModelForCausalLM.from_pretrained(model_id, **kwargs)
     # Load the published shim from THIS file's directory (cwd may be anywhere).
@@ -137,6 +140,8 @@ def batched(model, tok, prompts, device, max_new_tokens):
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--model", default=MODEL_ID,
+                    help="any causal LM id; default is Ouro (compare models fairly)")
     ap.add_argument("--branches", type=int, default=4)
     ap.add_argument("--quant", default="nf4",
                     choices=["bf16", "fp16", "nf4", "int8"])
@@ -150,12 +155,13 @@ def main() -> int:
     run_id = dt.datetime.now(dt.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     result = {"label": "[R&D-PROTOTYPE] canonical=false",
               "bench": "ouro-fast-infer/parallel-branches",
-              "run_id": run_id, "model_revision": HF_REVISION,
+              "run_id": run_id,
+              "model_revision": HF_REVISION if args.model == MODEL_ID else None,
               "branches": args.branches, "quant": args.quant,
               "max_new_tokens": args.max_new_tokens, "rows": []}
 
     with Peak() as peak:
-        model, tok = load(MODEL_ID, args.quant)
+        model, tok = load(args.model, args.quant)
         device = next(model.parameters()).device
         tok_cuda = torch.cuda.max_memory_allocated(device) / 1024 ** 2
 
