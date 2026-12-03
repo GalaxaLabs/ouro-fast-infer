@@ -140,6 +140,14 @@ def run_one(args, quant: str) -> dict:
     tok = AutoTokenizer.from_pretrained(MODEL_ID, revision=HF_REVISION,
                                         trust_remote_code=True)
     model = AutoModelForCausalLM.from_pretrained(MODEL_ID, **build_load_kwargs(quant))
+    # Published compatibility shim: see bench/ouro_cache_shim.py for the exact
+    # crash it fixes (reproduced 2026-12-03) and the minimal property fix.
+    try:
+        from bench.ouro_cache_shim import patch_ouro_cache
+        if not patch_ouro_cache(verbose=False):
+            raise RuntimeError("shim target module not found after model load")
+    except Exception as exc:
+        raise RuntimeError("ouro_cache_shim failed: %r" % exc)
     model.eval()
 
     ids = tok(args.prompt, return_tensors="pt")
