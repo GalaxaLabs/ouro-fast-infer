@@ -83,7 +83,8 @@ def load(model_id: str, quant: str):
             kwargs["quantization_config"] = BitsAndBytesConfig(
                 load_in_8bit=True,
                 llm_int8_skip_modules=(["early_exit_gate"] if model_id == MODEL_ID else []))
-    tok = AutoTokenizer.from_pretrained(model_id, revision=kwargs["revision"],
+    _rev = kwargs.get("revision")
+    tok = AutoTokenizer.from_pretrained(model_id, revision=_rev,
                                         trust_remote_code=True)
     model = AutoModelForCausalLM.from_pretrained(model_id, **kwargs)
     # Load the published shim from THIS file's directory (cwd may be anywhere).
