@@ -187,16 +187,17 @@ def run_one(args, quant: str) -> dict:
     }
 
 
-def ttft_control(args) -> dict | None:
+def ttft_control(args, quant: str = "fp16") -> dict | None:
     """1-token vs 2-token decode: gives a first-token latency proxy without a
     custom generate loop. Reported separately; labelled as a proxy."""
     import torch
     from transformers import AutoModelForCausalLM, AutoTokenizer
 
-    tok = AutoTokenizer.from_pretrained(MODEL_ID, revision=HF_REVISION,
+    rev = HF_REVISION if args.model == MODEL_ID else None
+    tok = AutoTokenizer.from_pretrained(args.model, revision=rev,
                                         trust_remote_code=True)
-    model = AutoModelForCausalLM.from_pretrained(MODEL_ID,
-                                                 **build_load_kwargs("bf16"))
+    model = AutoModelForCausalLM.from_pretrained(
+        args.model, **build_load_kwargs(quant, args.model))
     model.eval()
     ids = tok(args.prompt, return_tensors="pt")
     dev = next(model.parameters()).device
@@ -207,11 +208,9 @@ def ttft_control(args) -> dict | None:
         with torch.inference_mode():
             model.generate(**ids, max_new_tokens=n, do_sample=False)
         torch.cuda.synchronize(dev)
-        out[f"decode_{n}_s"] = round(time.perf_counter() - t0, 4)
+        out["decode_%d_s" % n] = round(time.perf_counter() - t0, 4)
     out["first_token_proxy_s"] = round(out["decode_1_s"], 4)
     return out
-
-
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--model", default=MODEL_ID,
@@ -260,7 +259,7 @@ def main() -> int:
 
     if args.ttft_proxy:
         with Peak() as peak:
-            result["ttft_proxy"] = ttft_control(args)
+            result["ttft_proxy"] = ttft_control(args, quant)
         result["ttft_proxy"]["nvidia_smi_max_used_mib"] = peak.max_mib
         print("ttft proxy:", json.dumps(result["ttft_proxy"], sort_keys=True), flush=True)
 
