@@ -57,6 +57,8 @@ model's own results. Example rows (values `_pending_`):
 
 | display name | variant | tok/s | TTFT proxy (s) | peak VRAM (MiB) | run |
 |---|---|---|---|---|---|
+| _tags_: `[R&D-PROTOTYPE]` `canonical=false` `capability_claim=NONE` | | | | | |
+|---|---|---|---|---|---|
 | Ouro-1.4B-Thinking (stock) | stock_baseline | | | | |
 | Ouro-1.4B-Thinking + tako-si decode path (optimized: grammar-constrained) | tako_si_optimized | | | | |
 | Ouro-1.4B-Thinking + tako-si decode path (optimized: grammar + execution witness) | tako_si_optimized | | | | |
@@ -69,7 +71,7 @@ reference implementation in Python). Only numbers, the protocol and the caveats 
 the implementation is not. Every row carries `variant` in its JSON so the distinction survives any
 table regeneration.
 
-## Cross-model comparison (same prompt, 64 greedy tokens, fp16, 1x T4)
+## Cross-model comparison `[R&D-PROTOTYPE] canonical=false` — same prompt, 64 greedy tokens, fp16, 1x T4, decode-throughput only
 
 | model | tok/s | TTFT proxy (s) | peak VRAM (MiB) | wall (s) | run |
 |---|---|---|---|---|---|
@@ -86,14 +88,18 @@ Reading the table honestly:
   runs 4 passes.
 - This bench does **not** compare capability/quality of any kind: only decode latency and VRAM.
 
-## Results
+## Results `[R&D-PROTOTYPE] canonical=false`
 
 Measured on **1x Tesla T4 (Colab, torch 2.6.0+cu124, transformers 4.54.1,
 driver 580.178.04, model revision `3aaa2224aa92ba45cf2e3d427c360e1ef9c93d`,
 64 new tokens, greedy)**. Reproduce with the two commands above. All caveats in
-`results/*.json`; nothing here is a served/system claim.
+`results/*.json`; nothing here is a served/system claim. Every row there carries
+`label: [R&D-PROTOTYPE]`, `canonical: false` and `capability_claim: NONE`, so the tags survive
+any table regeneration.
 
 | GPU | quant | TTFT proxy (s) | tok/s | peak VRAM (MiB) | run |
+|---|---|---|---|---|---|
+| _tags_: `[R&D-PROTOTYPE]` `canonical=false` `capability_claim=NONE` | | | | | |
 |---|---|---|---|---|---|
 | T4 (Colab, driver 580.178.04) | nf4 | 0.565 | 4.763 | 1,495 | `results/public-single-nf4.json` |
 | T4 (Colab, driver 580.178.04) | int8 | 0.504 | 2.971 | 1,791 | `results/public-single-int8.json` |
@@ -106,6 +112,8 @@ Notes from the first run: NF4 is ~1.6x faster than INT8 at this size on T4
 
 
 | GPU | branches | mode | wall (s) | tok/s | speedup vs sequential | run |
+|---|---|---|---|---|---|
+| _tags_: `[R&D-PROTOTYPE]` `canonical=false` `capability_claim=NONE` | | | | | |
 |---|---|---|---|---|---|---|
 | T4 (Colab) | 1 | batched | 11.745 | 5.449 | 1.039x | `results/public-parallel-1.json` |
 | T4 (Colab) | 4 | batched | 16.669 | 15.358 | **2.831x** | `results/public-parallel-4.json` |
