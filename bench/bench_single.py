@@ -103,13 +103,15 @@ def env_report() -> dict:
     return rep
 
 
-def build_load_kwargs(quant: str) -> dict:
+def build_load_kwargs(quant: str, model_id: str = MODEL_ID) -> dict:
     kwargs: dict = {
-        "revision": HF_REVISION,
+        "revision": HF_REVISION if model_id == MODEL_ID else None,
         "trust_remote_code": True,
         "low_cpu_mem_usage": True,
         "device_map": "auto",
     }
+    if kwargs["revision"] is None:
+        kwargs.pop("revision")
     if quant == "bf16":
         kwargs["torch_dtype"] = "bfloat16"
     elif quant == "fp16":
@@ -128,7 +130,7 @@ def build_load_kwargs(quant: str) -> dict:
         elif quant == "int8":
             kwargs["quantization_config"] = BitsAndBytesConfig(
                 load_in_8bit=True,
-                llm_int8_skip_modules=["early_exit_gate"],
+                llm_int8_skip_modules=(["early_exit_gate"] if model_id == MODEL_ID else []),
             )
     return kwargs
 
@@ -139,7 +141,8 @@ def run_one(args, quant: str) -> dict:
 
     tok = AutoTokenizer.from_pretrained(MODEL_ID, revision=HF_REVISION,
                                         trust_remote_code=True)
-    model = AutoModelForCausalLM.from_pretrained(MODEL_ID, **build_load_kwargs(quant))
+    kw = build_load_kwargs(quant, args.model)
+    model = AutoModelForCausalLM.from_pretrained(args.model, **kw)
     # Published compatibility shim: see bench/ouro_cache_shim.py for the exact
     # crash it fixes (reproduced 2026-12-03) and the minimal property fix.
     # Load the published shim from THIS file's directory (cwd may be anywhere).
@@ -210,6 +213,8 @@ def ttft_control(args) -> dict | None:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--model", default=MODEL_ID,
+                    help="any causal LM id; default is Ouro (compare models fairly)")
     ap.add_argument("--prompt", default=PROMPT_DEFAULT)
     ap.add_argument("--max-new-tokens", type=int, default=64)
     ap.add_argument("--warmup", type=int, default=0,
@@ -228,8 +233,8 @@ def main() -> int:
         "label": "[R&D-PROTOTYPE] canonical=false",
         "bench": "ouro-fast-infer/single",
         "run_id": run_id,
-        "model_id": MODEL_ID,
-        "model_revision": HF_REVISION,
+        "model_id": args.model,
+        "model_revision": HF_REVISION if args.model == MODEL_ID else None,
         "prompt_sha256": None,
         "environment": env_report(),
         "runs": [],
