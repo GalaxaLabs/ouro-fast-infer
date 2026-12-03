@@ -47,6 +47,26 @@ Notes pinned for reproducibility:
 - Ouro runs every token through `total_ut_steps = 4` recurrent passes, so tok/s is
   **not** directly comparable to a non-looped model with equal parameter count.
 
+## Planned labelling for the arch comparison (staged, not yet run)
+
+The stock arm of a model is published as `<base> (stock)`. Anything we add on top is published as
+`<base> + tako-si decode path (optimized)` and is never merged into or relabelled as the base
+model's own results. Example rows (values `_pending_`):
+
+| display name | variant | tok/s | TTFT proxy (s) | peak VRAM (MiB) | run |
+|---|---|---|---|---|---|
+| Ouro-1.4B-Thinking (stock) | stock_baseline | | | | |
+| Ouro-1.4B-Thinking + tako-si decode path (optimized: grammar-constrained) | tako_si_optimized | | | | |
+| Ouro-1.4B-Thinking + tako-si decode path (optimized: grammar + execution witness) | tako_si_optimized | | | | |
+| Ouro-1.4B-Thinking + tako-si decode path (optimized: grammar, 4-way parallel) | tako_si_optimized | | | | |
+| Qwen3-1.7B (stock) | stock_baseline | | | | |
+| SmolLM2-1.7B-Instruct (stock) | stock_baseline | | | | |
+
+The optimized rows are produced by a **private** implementation (tako-si crate's decode design,
+reference implementation in Python). Only numbers, the protocol and the caveats are published here;
+the implementation is not. Every row carries `variant` in its JSON so the distinction survives any
+table regeneration.
+
 ## Cross-model comparison (same prompt, 64 greedy tokens, fp16, 1x T4)
 
 | model | tok/s | TTFT proxy (s) | peak VRAM (MiB) | wall (s) | run |
