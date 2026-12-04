@@ -160,6 +160,8 @@ def run_one(args, quant: str) -> dict:
     model = AutoModelForCausalLM.from_pretrained(args.model, **kw)
     if args.model == MODEL_ID and not _mod.patch_ouro_cache(verbose=False):
         raise RuntimeError("shim target module not found after model load")
+    if args.model == MODEL_ID and not _mod.patch_ouro_mask_kwargs(verbose=False):
+        raise RuntimeError("shim mask-kwarg target not found after model load")
     model.eval()
 
     ids = tok(args.prompt, return_tensors="pt")
@@ -212,6 +214,11 @@ def ttft_control(args, quant: str = "fp16") -> dict | None:
         _spec.loader.exec_module(_mod)
         kw["config"] = _mod.ensure_ouro_pad_token_id(args.model, rev)
     model = AutoModelForCausalLM.from_pretrained(args.model, **kw)
+    if args.model == MODEL_ID:
+        if not _mod.patch_ouro_cache(verbose=False):
+            raise RuntimeError("shim target module not found after model load")
+        if not _mod.patch_ouro_mask_kwargs(verbose=False):
+            raise RuntimeError("shim mask-kwarg target not found after model load")
     model.eval()
     ids = tok(args.prompt, return_tensors="pt")
     dev = next(model.parameters()).device

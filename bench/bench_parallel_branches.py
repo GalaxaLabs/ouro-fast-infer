@@ -95,6 +95,8 @@ def load(model_id: str, quant: str):
     _spec.loader.exec_module(_mod)
     if not _mod.patch_ouro_cache(verbose=False):
         raise RuntimeError("shim target module not found after model load")
+    if not _mod.patch_ouro_mask_kwargs(verbose=False):
+        raise RuntimeError("shim mask-kwarg target not found after model load")
     model.eval()
     return model, tok
 

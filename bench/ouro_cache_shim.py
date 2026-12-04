@@ -123,3 +123,52 @@ def ensure_ouro_pad_token_id(model_id: str, revision=None) -> None:
     if getattr(cfg, "pad_token_id", None) is None:
         cfg.pad_token_id = getattr(cfg, "eos_token_id", None) or 2
     return cfg
+
+
+def patch_ouro_mask_kwargs(verbose: bool = True) -> bool:
+    """Publishable workaround for a transformers-version kwarg rename.
+
+    Reproduced 2026-12-03/04 on Kaggle T4:
+        File ".../modeling_ouro.py", line 625, in forward
+            "full_attention": create_causal_mask(**mask_kwargs),
+        TypeError: create_causal_mask() got an unexpected keyword argument ...
+
+    Ouro's remote modeling code always passes `input_embeds=`. transformers
+    4.54.1 accepts `input_embeds`; transformers 5.x renamed the parameter to
+    `inputs_embeds` (observed: preinstalled 5.20.2 rejects `input_embeds` with
+    "Did you mean: 'inputs_embeds'?"). The wrapper tries the call unchanged
+    and, only on that specific TypeError, retries with the other spelling.
+    No behaviour change beyond the rename. Returns True when applied (or
+    already applied), False when there is no Ouro module / no such reference.
+    """
+    import functools
+
+    mod = find_ouro_module()
+    if mod is None:
+        return False
+    orig = getattr(mod, "create_causal_mask", None)
+    if orig is None:
+        return False
+    if getattr(orig, "_ouro_kwarg_patched", False):
+        return True
+
+    @functools.wraps(orig)
+    def wrapped(*args, **kwargs):
+        try:
+            return orig(*args, **kwargs)
+        except TypeError as exc:
+            msg = str(exc)
+            if "unexpected keyword argument" not in msg:
+                raise
+            for a, b in (("input_embeds", "inputs_embeds"),
+                         ("inputs_embeds", "input_embeds")):
+                if a in kwargs:
+                    kwargs[b] = kwargs.pop(a)
+                    return orig(*args, **kwargs)
+            raise
+
+    wrapped._ouro_kwarg_patched = True  # type: ignore[attr-defined]
+    mod.create_causal_mask = wrapped
+    if verbose:
+        print("ouro_cache_shim: mask kwarg patch applied (direction-aware)")
+    return True
