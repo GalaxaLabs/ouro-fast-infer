@@ -1,0 +1,33 @@
+{
+  "arm": "tako-si-witness",
+  "base_model": "Qwen/Qwen3-1.7B",
+  "batch": 1,
+  "bench": "tako-si inference path (numbers only published)",
+  "display_name": "Ouro-1.4B-Thinking + tako-si decode path (optimized)",
+  "label": "[R&D-PROTOTYPE] canonical=false",
+  "model": "Qwen/Qwen3-1.7B",
+  "model_revision": null,
+  "non_claims": [
+    "decode throughput only; not a served/system claim",
+    "implementation is PRIVATE; numbers not independently reproducible",
+    "no capability/accuracy measurement of any kind",
+    "KV-cache reuse is HF generate's own path; this bench measures the constraint, witness and batching layers on top of it"
+  ],
+  "peak_vram_nvidia_smi_mib": 4337,
+  "quant": "fp16",
+  "row": {
+    "arm": "tako-si-witness",
+    "batch": 1,
+    "nvidia_smi_max_used_mib": 4337,
+    "text": "?###############################################################",
+    "tok_per_s": 20.449,
+    "tokens": 64,
+    "torch_max_allocated_mib": 3302.47,
+    "wall_s": 3.1297,
+    "witness_root": "b381527a8a0ec274c6b22eef5a71c2382cc7e4a9058c69ed8d95bcae8fd94994",
+    "witness_steps": 63
+  },
+  "run_id": "20261204T030532Z",
+  "torch": "2.11.0+cu130",
+  "variant": "tako_si_optimized"
+}

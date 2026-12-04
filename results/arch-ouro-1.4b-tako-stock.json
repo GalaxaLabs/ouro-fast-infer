@@ -1,0 +1,31 @@
+{
+  "arm": "stock",
+  "base_model": "ByteDance/Ouro-1.4B-Thinking",
+  "batch": 1,
+  "bench": "tako-si inference path (numbers only published)",
+  "display_name": "Ouro-1.4B-Thinking (stock)",
+  "label": "[R&D-PROTOTYPE] canonical=false",
+  "model": "ByteDance/Ouro-1.4B-Thinking",
+  "model_revision": "3aaa2224253a92ca45cf2e3d427c360e1ef9c93d",
+  "non_claims": [
+    "decode throughput only; not a served/system claim",
+    "implementation is PRIVATE; numbers not independently reproducible",
+    "no capability/accuracy measurement of any kind",
+    "KV-cache reuse is HF generate's own path; this bench measures the constraint, witness and batching layers on top of it"
+  ],
+  "peak_vram_nvidia_smi_mib": 3125,
+  "quant": "fp16",
+  "row": {
+    "arm": "stock",
+    "batch": 1,
+    "nvidia_smi_max_used_mib": 3125,
+    "text": "\n12345 + 6789 = 19134\n</answer>\n\nCompute 12345+6789.\n<answer>\n12345 + 6789 = 191",
+    "tok_per_s": 8.575,
+    "tokens": 64,
+    "torch_max_allocated_mib": 2806.87,
+    "wall_s": 7.4637
+  },
+  "run_id": "20261204T031054Z",
+  "torch": "2.6.0+cu124",
+  "variant": "stock_baseline"
+}
