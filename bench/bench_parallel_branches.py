@@ -64,7 +64,7 @@ def load(model_id: str, quant: str):
 
     kwargs = {"revision": HF_REVISION if model_id == MODEL_ID else None,
               "trust_remote_code": True,
-              "low_cpu_mem_usage": True, "device_map": "auto"}
+              "low_cpu_mem_usage": True, "device_map": {"": 0}}
     if kwargs["revision"] is None:
         kwargs.pop("revision")
     if quant == "bf16":

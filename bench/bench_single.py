@@ -108,7 +108,9 @@ def build_load_kwargs(quant: str, model_id: str = MODEL_ID) -> dict:
         "revision": HF_REVISION if model_id == MODEL_ID else None,
         "trust_remote_code": True,
         "low_cpu_mem_usage": True,
-        "device_map": "auto",
+        # Pin to GPU 0: on multi-GPU hosts device_map="auto" can split or add
+        # transfer overhead, which confounds the stock-vs-optimized comparison.
+        "device_map": {"": 0},
     }
     if kwargs["revision"] is None:
         kwargs.pop("revision")
