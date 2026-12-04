@@ -2,7 +2,7 @@
   "bench": "ouro-fast-infer/single",
   "environment": {
     "bitsandbytes": null,
-    "gpu_line": "0, GPU-48af7f7f-3fee-6a13-45e0-edccbac6a862, Tesla T4, 0, 15360, 580.178.04",
+    "gpu_line": "0, GPU-59f303d1-4f43-4b12-8234-520ccfdfed30, Tesla T4, 0, 15360, 580.178.04",
     "platform": "Linux-6.18.55+-x86_64-with-glibc2.39",
     "python": "3.13.16",
     "torch": "2.11.0+cu130",
@@ -18,20 +18,20 @@
     "no application, dataset, adapter or training data is included"
   ],
   "prompt_sha256": "3ae3d4c47b7a1354fb5f79205e1152e5ea6679e2d53ac2930949e800c0c19347",
-  "run_id": "20261204T030348Z",
+  "run_id": "20261204T043318Z",
   "runs": [
     {
       "generated_tokens": 64,
       "gpu_total_mib": 15360,
       "max_new_tokens": 64,
-      "nvidia_smi_max_used_mib": 4339,
-      "nvidia_smi_peak_line": "0, GPU-48af7f7f-3fee-6a13-45e0-edccbac6a862, Tesla T4, 4339, 15360, 580.178.04",
+      "nvidia_smi_max_used_mib": 4341,
+      "nvidia_smi_peak_line": "0, GPU-59f303d1-4f43-4b12-8234-520ccfdfed30, Tesla T4, 4341, 15360, 580.178.04",
       "quant": "fp16",
       "repeat": 0,
-      "tok_per_s": 15.069,
+      "tok_per_s": 16.042,
       "torch_max_allocated_mib": 3301.89,
       "torch_max_reserved_mib": 4208.0,
-      "total_s": 4.247
+      "total_s": 3.9895
     }
   ]
 }

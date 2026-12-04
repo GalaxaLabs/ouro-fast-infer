@@ -3,7 +3,7 @@
   "base_model": "Qwen/Qwen3-1.7B",
   "batch": 1,
   "bench": "tako-si inference path (numbers only published)",
-  "display_name": "Ouro-1.4B-Thinking (stock)",
+  "display_name": "Qwen3-1.7B (stock)",
   "label": "[R&D-PROTOTYPE] canonical=false",
   "model": "Qwen/Qwen3-1.7B",
   "model_revision": null,
@@ -13,19 +13,24 @@
     "no capability/accuracy measurement of any kind",
     "KV-cache reuse is HF generate's own path; this bench measures the constraint, witness and batching layers on top of it"
   ],
-  "peak_vram_nvidia_smi_mib": 4335,
+  "peak_vram_nvidia_smi_mib": 4337,
   "quant": "fp16",
   "row": {
     "arm": "stock",
     "batch": 1,
-    "nvidia_smi_max_used_mib": 4335,
+    "nvidia_smi_max_used_mib": 4337,
     "text": " \nThe sum of 12345 and 6789 is 19134.\n</answer>\n<observed>\nThe assistant's answe",
-    "tok_per_s": 20.296,
+    "tok_per_s": 20.558,
     "tokens": 64,
     "torch_max_allocated_mib": 3301.89,
-    "wall_s": 3.1533
+    "ttft_proxy_s": null,
+    "wall_s": 3.1131
   },
-  "run_id": "20261204T030501Z",
+  "run_id": "20261204T043438Z",
   "torch": "2.11.0+cu130",
+  "ttft_proxy": {
+    "first_token_proxy_s": null,
+    "method": "stopping-criteria callback timestamp of the measured generation"
+  },
   "variant": "stock_baseline"
 }

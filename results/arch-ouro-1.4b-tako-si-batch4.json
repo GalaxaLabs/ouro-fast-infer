@@ -20,12 +20,17 @@
     "batch": 4,
     "nvidia_smi_max_used_mib": 3389,
     "text": ">>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>",
-    "tok_per_s": 33.287,
+    "tok_per_s": 33.554,
     "tokens": 256,
     "torch_max_allocated_mib": 3050.67,
-    "wall_s": 7.6906
+    "ttft_proxy_s": null,
+    "wall_s": 7.6295
   },
-  "run_id": "20261204T031202Z",
+  "run_id": "20261204T044154Z",
   "torch": "2.6.0+cu124",
+  "ttft_proxy": {
+    "first_token_proxy_s": null,
+    "method": "stopping-criteria callback timestamp of the measured generation"
+  },
   "variant": "tako_si_optimized"
 }

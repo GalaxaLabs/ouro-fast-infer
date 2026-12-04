@@ -13,19 +13,24 @@
     "no capability/accuracy measurement of any kind",
     "KV-cache reuse is HF generate's own path; this bench measures the constraint, witness and batching layers on top of it"
   ],
-  "peak_vram_nvidia_smi_mib": 3125,
+  "peak_vram_nvidia_smi_mib": 3127,
   "quant": "fp16",
   "row": {
     "arm": "tako-si-grammar",
     "batch": 1,
-    "nvidia_smi_max_used_mib": 3125,
+    "nvidia_smi_max_used_mib": 3127,
     "text": ">>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>",
-    "tok_per_s": 8.561,
+    "tok_per_s": 8.901,
     "tokens": 64,
     "torch_max_allocated_mib": 2807.06,
-    "wall_s": 7.476
+    "ttft_proxy_s": null,
+    "wall_s": 7.1902
   },
-  "run_id": "20261204T031117Z",
+  "run_id": "20261204T044108Z",
   "torch": "2.6.0+cu124",
+  "ttft_proxy": {
+    "first_token_proxy_s": null,
+    "method": "stopping-criteria callback timestamp of the measured generation"
+  },
   "variant": "tako_si_optimized"
 }
