@@ -20,16 +20,16 @@
     "batch": 1,
     "nvidia_smi_max_used_mib": 3125,
     "text": "\n12345 + 6789 = 19134\n</answer>\n\nCompute 12345+6789.\n<answer>\n12345 + 6789 = 191",
-    "tok_per_s": 8.713,
+    "tok_per_s": 8.696,
     "tokens": 64,
     "torch_max_allocated_mib": 2806.87,
-    "ttft_proxy_s": null,
-    "wall_s": 7.3454
+    "ttft_proxy_s": 645.2892,
+    "wall_s": 7.36
   },
-  "run_id": "20261204T044045Z",
+  "run_id": "20261204T050207Z",
   "torch": "2.6.0+cu124",
   "ttft_proxy": {
-    "first_token_proxy_s": null,
+    "first_token_proxy_s": 645.2892,
     "method": "stopping-criteria callback timestamp of the measured generation"
   },
   "variant": "stock_baseline"

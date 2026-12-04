@@ -20,19 +20,19 @@
     "batch": 1,
     "nvidia_smi_max_used_mib": 3125,
     "text": ">>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>",
-    "tok_per_s": 8.603,
+    "tok_per_s": 8.75,
     "tokens": 64,
     "torch_max_allocated_mib": 2807.06,
-    "ttft_proxy_s": null,
-    "wall_s": 7.4389,
+    "ttft_proxy_s": 689.684,
+    "wall_s": 7.314,
     "witness_root": "570a23d8e212248bda2249600c45a7230380b66b0984f492c8fb4d1e5cb94257",
     "witness_steps": 63
   },
-  "run_id": "20261204T044131Z",
+  "run_id": "20261204T050252Z",
   "torch": "2.6.0+cu124",
   "ttft_proxy": {
     "first_token_proxy_s": null,
-    "method": "stopping-criteria callback timestamp of the measured generation"
+    "method": "INVALID: recorder fired during generate setup, not at the prefill boundary; v15 re-measures with a boundary-armed recorder"
   },
   "variant": "tako_si_optimized"
 }
