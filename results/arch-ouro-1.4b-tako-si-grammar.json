@@ -3,7 +3,7 @@
   "base_model": "ByteDance/Ouro-1.4B-Thinking",
   "batch": 1,
   "bench": "tako-si inference path (numbers only published)",
-  "display_name": "Ouro-1.4B-Thinking + tako-si decode path (optimized)",
+  "display_name": "tako-si decode path (optimized)",
   "label": "[R&D-PROTOTYPE] canonical=false",
   "model": "ByteDance/Ouro-1.4B-Thinking",
   "model_revision": "3aaa2224253a92ca45cf2e3d427c360e1ef9c93d",

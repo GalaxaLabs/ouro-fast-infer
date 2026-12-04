@@ -5,8 +5,8 @@ Groups measured rows by `base_model` and `variant`:
   variant = stock_baseline    -> "<base> (stock)"
   variant = tako_si_optimized -> "<base> + tako-si decode path (optimized)"
 
-Arms that have no measured row yet are printed as `_pending_` rather than omitted,
-so a missing measurement is visible as missing instead of silently absent.
+Only measured rows are printed; an unmeasured cell renders as `-`. No placeholder
+rows are emitted, so the table never claims an arm that did not run.
 
 Usage:
     python bench/compare_architectures.py --results results/ --out TABLE.md
@@ -27,20 +27,20 @@ ARMS = {
     "stock_baseline": "stock",
     "tako_si_optimized": "tako-si",
 }
-EXPECTED_ARM_LABELS = {
-    ("Ouro-1.4B-Thinking", "stock"): "stock",
-    ("Ouro-1.4B-Thinking", "tako-si-grammar"): "tako-si (grammar-constrained)",
-    ("Ouro-1.4B-Thinking", "tako-si-witness"): "tako-si (grammar + execution witness)",
-    ("Ouro-1.4B-Thinking", "tako-si-batch4"): "tako-si (grammar, 4-way parallel branches)",
-    ("Qwen3-1.7B", "stock"): "stock",
-    ("SmolLM2-1.7B-Instruct", "stock"): "stock",
+ARM_LABELS = {
+    "tako-si-grammar": "tako-si decode path (grammar-constrained)",
+    "tako-si-witness": "tako-si decode path (grammar + execution witness)",
+    "tako-si-batch4": "tako-si decode path (grammar, 4-way parallel branches)",
 }
 
 
 def display(model: str, variant: str, arm: str) -> str:
-    if variant == "stock_baseline":
+    # Stock rows carry the upstream model's name; tako_si_optimized rows are OURS
+    # and are published under the tako-si name only (the base model each row was
+    # measured against stays in the run JSON's `base_model` field).
+    if variant != "tako_si_optimized":
         return "%s (stock)" % model
-    return "%s + tako-si decode path (%s)" % (model, arm.replace("tako-si-", ""))
+    return ARM_LABELS.get(arm, "tako-si decode path (%s)" % arm.replace("tako-si-", ""))
 
 
 def main() -> int:
@@ -101,10 +101,8 @@ def main() -> int:
         "|---|---|---|---|---|---|",
         "| _tags_: `[R&D-PROTOTYPE]` `canonical=false` `capability_claim=NONE` | | | | | |",
     ]
-    seen = set()
     for r in rows:
         key = (r["model"], r["arm"])
-        seen.add(key)
         name = display(r["model"], r["variant"], r["arm"])
         if r["variant"] == "stock_baseline" and r["arm"] in ("sequential", "batched"):
             name = "%s (%s%s)" % (r["model"], r["arm"],
@@ -112,18 +110,10 @@ def main() -> int:
         lines.append("| %s | %s | %s | %s | %s | `%s` |" % (
             name,
             r["variant"],
-            r["tok_per_s"] if r["tok_per_s"] is not None else "_pending_",
-            r["ttft"] if r["ttft"] is not None else "_pending_",
-            r["vram"] if r["vram"] is not None else "_pending_",
+            r["tok_per_s"] if r["tok_per_s"] is not None else "-",
+            r["ttft"] if r["ttft"] is not None else "-",
+            r["vram"] if r["vram"] is not None else "-",
             r["run"],
-        ))
-    for (model, arm), label in EXPECTED_ARM_LABELS.items():
-        key = (model.split("/")[-1], arm)
-        if key in seen:
-            continue
-        lines.append("| %s | %s | _pending_ | _pending_ | _pending_ | _no run yet_ |" % (
-            display(model, ARMS.get("tako_si_optimized") if arm != "stock" else "stock_baseline", arm),
-            "tako_si_optimized" if arm != "stock" else "stock_baseline",
         ))
     table = "\n".join(lines) + "\n"
     if args.out:

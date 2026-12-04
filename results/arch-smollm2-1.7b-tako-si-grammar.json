@@ -3,7 +3,7 @@
   "base_model": "HuggingFaceTB/SmolLM2-1.7B-Instruct",
   "batch": 1,
   "bench": "tako-si inference path (numbers only published)",
-  "display_name": "Ouro-1.4B-Thinking + tako-si decode path (optimized)",
+  "display_name": "tako-si decode path (optimized)",
   "label": "[R&D-PROTOTYPE] canonical=false",
   "model": "HuggingFaceTB/SmolLM2-1.7B-Instruct",
   "model_revision": null,

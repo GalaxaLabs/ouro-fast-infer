@@ -39,7 +39,7 @@ def main() -> int:
             "run": path.name,
         }
     if not rows:
-        print("NO_TAKO_SI_RESULTS_YET -> nothing to publish (rows stay _pending_)")
+        print("NO_TAKO_SI_RESULTS_YET -> nothing to publish")
         return 0
     for (model, arm), r in sorted(rows.items()):
         print("tako-si:", model, arm, r["tok_per_s"], "tok/s")
