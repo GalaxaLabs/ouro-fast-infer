@@ -49,22 +49,24 @@ Notes pinned for reproducibility:
 - Ouro runs every token through `total_ut_steps = 4` recurrent passes, so tok/s is
   **not** directly comparable to a non-looped model with equal parameter count.
 
-## Planned labelling for the arch comparison (staged, not yet run)
+## Labelling for the arch comparison (run 2026-12-04, Kaggle T4, kernel `tako-arch-bench` v11)
 
 The stock arm of a model is published as `<base> (stock)`. Anything we add on top is published as
 `<base> + tako-si decode path (optimized)` and is never merged into or relabelled as the base
-model's own results. Example rows (values `_pending_`):
+model's own results. Measured rows (same-harness stock = `tako_infer_path.py --arm-name stock`,
+identical timing protocol; TTFT proxy not emitted by that path):
 
 | display name | variant | tok/s | TTFT proxy (s) | peak VRAM (MiB) | run |
 |---|---|---|---|---|---|
 | _tags_: `[R&D-PROTOTYPE]` `canonical=false` `capability_claim=NONE` | | | | | |
-|---|---|---|---|---|---|
-| Ouro-1.4B-Thinking (stock) | stock_baseline | | | | |
-| Ouro-1.4B-Thinking + tako-si decode path (optimized: grammar-constrained) | tako_si_optimized | | | | |
-| Ouro-1.4B-Thinking + tako-si decode path (optimized: grammar + execution witness) | tako_si_optimized | | | | |
-| Ouro-1.4B-Thinking + tako-si decode path (optimized: grammar, 4-way parallel) | tako_si_optimized | | | | |
-| Qwen3-1.7B (stock) | stock_baseline | | | | |
-| SmolLM2-1.7B-Instruct (stock) | stock_baseline | | | | |
+| Ouro-1.4B-Thinking (stock, same harness) | stock_baseline | 8.575 | _pending_ | 3125 | `results/arch-ouro-1.4b-tako-stock.json` |
+| Ouro-1.4B-Thinking + tako-si decode path (grammar) | tako_si_optimized | 8.561 | _pending_ | 3125 | `results/arch-ouro-1.4b-tako-si-grammar.json` |
+| Ouro-1.4B-Thinking + tako-si decode path (witness) | tako_si_optimized | 8.439 | _pending_ | 3125 | `results/arch-ouro-1.4b-tako-si-witness.json` |
+| Ouro-1.4B-Thinking + tako-si decode path (grammar, 4-way parallel) | tako_si_optimized | 33.287 | _pending_ | 3389 | `results/arch-ouro-1.4b-tako-si-batch4.json` |
+| Qwen3-1.7B (stock, same harness) | stock_baseline | 20.296 | _pending_ | 4335 | `results/arch-qwen3-1.7b-tako-stock.json` |
+| Qwen3-1.7B + tako-si decode path (grammar / witness) | tako_si_optimized | 20.133 / 20.449 | _pending_ | 4337 | `results/arch-qwen3-1.7b-tako-si-*.json` |
+| SmolLM2-1.7B-Instruct (stock, same harness) | stock_baseline | 23.932 | _pending_ | 3389 | `results/arch-smollm2-1.7b-tako-stock.json` |
+| SmolLM2-1.7B-Instruct + tako-si decode path (grammar / witness) | tako_si_optimized | 33.261 / 33.348 | _pending_ | 3389 | `results/arch-smollm2-1.7b-tako-si-*.json` |
 
 The optimized rows are produced by a **private** implementation (tako-si crate's decode design,
 reference implementation in Python). Only numbers, the protocol and the caveats are published here;
@@ -91,19 +93,22 @@ The full machine-generated table lives in [`TABLE.md`](TABLE.md). Its current co
 | Ouro-1.4B-Thinking (stock, INT8) | stock_baseline | 2.971 | 0.504 | 1,791 | `results/public-single-int8.json` |
 | Qwen3-1.7B (stock) | stock_baseline | 14.322 | 0.056 | 4,641 | `results/fp16-qwen3-1.7b.json` |
 | SmolLM2-1.7B-Instruct (stock) | stock_baseline | 15.820 | 0.033 | 3,437 | `results/fp16-smollm2-1.7b.json` |
-| Ouro-1.4B-Thinking + tako-si decode path (grammar-constrained) | tako_si_optimized | _pending_ | _pending_ | _pending_ | _no run yet_ |
-| Ouro-1.4B-Thinking + tako-si decode path (grammar + execution witness) | tako_si_optimized | _pending_ | _pending_ | _pending_ | _no run yet_ |
-| Ouro-1.4B-Thinking + tako-si decode path (grammar, 4-way parallel) | tako_si_optimized | _pending_ | _pending_ | _pending_ | _no run yet_ |
+| Ouro-1.4B-Thinking + tako-si decode path (grammar-constrained) | tako_si_optimized | 8.561 | _pending_ | 3125 | `results/arch-ouro-1.4b-tako-si-grammar.json` |
+| Ouro-1.4B-Thinking + tako-si decode path (grammar + execution witness) | tako_si_optimized | 8.439 | _pending_ | 3125 | `results/arch-ouro-1.4b-tako-si-witness.json` |
+| Ouro-1.4B-Thinking + tako-si decode path (grammar, 4-way parallel) | tako_si_optimized | 33.287 | _pending_ | 3389 | `results/arch-ouro-1.4b-tako-si-batch4.json` |
 
 What the shipped numbers already say:
 - stock Ouro vs stock Qwen3-1.7B vs stock SmolLM2-1.7B: ~7.27 / ~14.32 / ~15.82 tok/s per stream
   on one T4 (loop overhead measured, not assumed).
 - Ouro's own batching behaviour is measured: 1-way 5.45 vs 4-way 28.90 tok/s.
 
-What is still `_pending_` (and must stay `_pending_` until a run produces it):
-- the three tako-si rows. Their implementation is private; only numbers, protocol and caveats are
-  published, and every such row carries `variant: tako_si_optimized` plus a
-  "not independently reproducible" note in its JSON.
+
+Measured 2026-12-04 (Kaggle T4, kernel v11):
+- the tako-si rows are **measured** (Kaggle T4, v11, same-harness stock control): grammar
+  constraint and witness hashing cost ~0-2% (8.575 stock vs 8.561/8.439), and 4-way batched
+  tako-si reaches 33.287 tok/s = **3.88x** the same-harness stock. Their implementation is
+  private; only numbers, protocol and caveats are published, and every such row carries
+  `variant: tako_si_optimized` plus a "not independently reproducible" note in its JSON.
 
 `[R&D-PROTOTYPE] canonical=false` — same prompt, 64 greedy tokens, fp16, 1x T4, decode-throughput only
 
@@ -138,7 +143,7 @@ any table regeneration.
 | T4 (Colab, driver 580.178.04) | nf4 | 0.565 | 4.763 | 1,495 | `results/public-single-nf4.json` |
 | T4 (Colab, driver 580.178.04) | int8 | 0.504 | 2.971 | 1,791 | `results/public-single-int8.json` |
 | _pending_ | bf16 | | | | no native bf16 on T4 |
-| _pending_ | fp16 | | | | |
+| T4 (Colab, driver 580.178.04) | fp16 | 0.181 | 7.266 | 3,133 | `results/fp16-ouro-1.4b.json` |
 
 Notes from the first run: NF4 is ~1.6x faster than INT8 at this size on T4
 (measured, not assumed); peak VRAM stays under 2 GB in both cases; TTFT is the
