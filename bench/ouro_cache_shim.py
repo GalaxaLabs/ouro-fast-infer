@@ -106,3 +106,20 @@ def ensure() -> None:
     except Exception:
         pass
     patch_ouro_cache()
+
+
+def ensure_ouro_pad_token_id(model_id: str, revision=None) -> None:
+    """Publishable workaround for `OuroModel.__init__` reading
+    `config.pad_token_id` (modeling_ouro.py:544): it crashes when the field is
+    absent. Load the config, inject the eos id when missing, and pass it back
+    through from_pretrained so the model code sees a value.
+
+    Call BEFORE from_pretrained; returns the config object to pass as config=.
+    """
+    from transformers import AutoConfig
+
+    cfg = AutoConfig.from_pretrained(model_id, revision=revision,
+                                     trust_remote_code=True)
+    if getattr(cfg, "pad_token_id", None) is None:
+        cfg.pad_token_id = getattr(cfg, "eos_token_id", None) or 2
+    return cfg

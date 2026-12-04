@@ -139,21 +139,25 @@ def run_one(args, quant: str) -> dict:
     import torch
     from transformers import AutoModelForCausalLM, AutoTokenizer
 
-    tok = AutoTokenizer.from_pretrained(MODEL_ID, revision=HF_REVISION,
+    rev = HF_REVISION if args.model == MODEL_ID else None
+    tok = AutoTokenizer.from_pretrained(args.model, revision=rev,
                                         trust_remote_code=True)
     kw = build_load_kwargs(quant, args.model)
-    model = AutoModelForCausalLM.from_pretrained(args.model, **kw)
-    # Published compatibility shim (Ouro-ONLY). See bench/ouro_cache_shim.py for
-    # the exact crash it fixes (reproduced 2026-12-03) and the minimal fix.
+    # Ouro-ONLY, loaded from THIS file's directory (cwd may be anywhere).
+    _mod = None
     if args.model == MODEL_ID:
         import importlib.util as _ilu, os as _os
         _shim_path = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)),
-                                    "ouro_cache_shim.py")
+                                   "ouro_cache_shim.py")
         _spec = _ilu.spec_from_file_location("ouro_cache_shim", _shim_path)
         _mod = _ilu.module_from_spec(_spec)
         _spec.loader.exec_module(_mod)
-        if not _mod.patch_ouro_cache(verbose=False):
-            raise RuntimeError("shim target module not found after model load")
+        # Published fix 1: the config field Ouro's model code reads directly
+        # (modeling_ouro.py:544) and crashes on when absent.
+        kw["config"] = _mod.ensure_ouro_pad_token_id(args.model, rev)
+    model = AutoModelForCausalLM.from_pretrained(args.model, **kw)
+    if args.model == MODEL_ID and not _mod.patch_ouro_cache(verbose=False):
+        raise RuntimeError("shim target module not found after model load")
     model.eval()
 
     ids = tok(args.prompt, return_tensors="pt")
@@ -196,8 +200,16 @@ def ttft_control(args, quant: str = "fp16") -> dict | None:
     rev = HF_REVISION if args.model == MODEL_ID else None
     tok = AutoTokenizer.from_pretrained(args.model, revision=rev,
                                         trust_remote_code=True)
-    model = AutoModelForCausalLM.from_pretrained(
-        args.model, **build_load_kwargs(quant, args.model))
+    kw = build_load_kwargs(quant, args.model)
+    if args.model == MODEL_ID:
+        import importlib.util as _ilu, os as _os
+        _shim_path = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)),
+                                   "ouro_cache_shim.py")
+        _spec = _ilu.spec_from_file_location("ouro_cache_shim", _shim_path)
+        _mod = _ilu.module_from_spec(_spec)
+        _spec.loader.exec_module(_mod)
+        kw["config"] = _mod.ensure_ouro_pad_token_id(args.model, rev)
+    model = AutoModelForCausalLM.from_pretrained(args.model, **kw)
     model.eval()
     ids = tok(args.prompt, return_tensors="pt")
     dev = next(model.parameters()).device
